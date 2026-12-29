@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Ludo Controller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        background: radial-gradient(120% 90% at 50% 0%, #2b1b6b 0%, #171038 58%, #100a2c 100%);
+        color: #fff; min-height: 100dvh;
+        padding: 18px 14px calc(22px + env(safe-area-inset-bottom, 0px));
+        user-select: none; -webkit-user-select: none;
+      }
+      .wrap { max-width: 460px; margin: 0 auto; }
+      h1 {
+        font-family: "Fredoka", sans-serif; font-weight: 700; text-align: center;
+        margin: 4px 0 2px; font-size: 2rem; letter-spacing: .01em;
+      }
+      .sub { text-align: center; color: rgba(255,255,255,.78); font-weight: 800; margin: 0 0 16px; line-height: 1.45; }
+      .card {
+        background: #fff; color: #23203a; border-radius: 22px; padding: 18px;
+        box-shadow: 0 24px 50px rgba(0,0,0,.45); margin-bottom: 14px;
+      }
+      .card h2 { font-family: "Fredoka", sans-serif; margin: 0 0 8px; font-size: 1.18rem; }
+      .note { color: #6d6884; font-weight: 800; line-height: 1.45; font-size: .92rem; }
+      .code-row { display: flex; gap: 9px; margin-top: 12px; }
+      #codeInput {
+        flex: 1; min-width: 0; min-height: 58px; border-radius: 15px;
+        border: 3px solid #e8e2d2; background: #f6f2e4; color: #171038;
+        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.55rem;
+        letter-spacing: .24em; text-align: center; text-transform: uppercase; outline: none;
+      }
+      #codeInput:focus { border-color: #e8261c; background: #fff; }
+      button { font-family: inherit; cursor: pointer; }
+      .primary {
+        border: none; border-radius: 15px; min-height: 58px; padding: 10px 18px;
+        background: #17a83b; color: #fff; font-weight: 900; font-size: 1.05rem;
+        box-shadow: 0 5px 0 #0d7a29;
+      }
+      .primary:active { transform: translateY(4px); box-shadow: 0 1px 0 #0d7a29; }
+      .primary:disabled { opacity: .5; cursor: default; }
+      .status {
+        margin-top: 12px; border-radius: 14px; padding: 11px 13px;
+        background: #f6f2e4; font-weight: 900; line-height: 1.45;
+      }
+      .status.on { background: #e3f7e8; color: #0d7a29; }
+      .status.wait { background: #fff3c4; color: #7a5b00; }
+      .status.off { background: #ffe9e7; color: #b71c1c; }
+      .target { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+      .target button {
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.02rem;
+        border-radius: 14px; border: 3px solid #e8e2d2; background: #f6f2e4; color: #23203a;
+        padding: 11px 6px; min-height: 52px;
+      }
+      .target button.sel-mine { border-color: #e8261c; background: #ffe9e7; }
+      .target button.sel-bots { border-color: #1e88e5; background: #e3efff; }
+      .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .num-btn {
+        position: relative; aspect-ratio: 1.08; border-radius: 18px; min-height: 84px;
+        border: 3px solid #e8e2d2; background: linear-gradient(145deg, #fff, #f1ecdc);
+        box-shadow: 0 5px 0 #ddd4ba; padding: 13% 13% 20%;
+        display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
+      }
+      .num-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #ddd4ba; }
+      .pip { width: 100%; height: 100%; max-width: 17px; max-height: 17px; place-self: center; border-radius: 50%; }
+      .pip.on { background: #23203a; }
+      .pip.red-pip { background: #e8261c; }
+      .num-label {
+        position: absolute; left: 0; right: 0; bottom: 5px; text-align: center;
+        font-family: "Fredoka", sans-serif; font-weight: 700; color: #6d6884;
+      }
+      .queue-box { margin-top: 14px; background: #171038; border-radius: 16px; padding: 11px 13px; color: #fff; }
+      .queue-title { font-family: "Fredoka", sans-serif; font-weight: 600; color: #ffe27a; margin-bottom: 5px; }
+      .queue-text { font-weight: 900; line-height: 1.55; word-break: break-word; }
+      .row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+      .sbtn {
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1rem;
+        border-radius: 13px; border: 3px solid #e8e2d2; background: #f6f2e4; color: #23203a;
+        padding: 9px 15px; min-height: 48px;
+      }
+      .sbtn.on { border-color: #17a83b; background: #e3f7e8; }
+      .goti-guide { background: #fff8e6; border: 3px solid #ffe27a; }
+      .g-row { display: flex; gap: 10px; padding: 10px 0; border-top: 2px dashed #f0dfae; }
+      .g-badge {
+        width: 34px; height: 34px; flex: none; border-radius: 50%;
+        background: radial-gradient(circle at 34% 26%, #ff8a80, #e8261c 60%, #a3120b);
+        color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3);
+        display: grid; place-items: center; font-family: "Fredoka", sans-serif; font-weight: 700;
+      }
+      .g-body { flex: 1; min-width: 0; }
+      .g-name { font-family: "Fredoka", sans-serif; font-weight: 700; }
+      .g-halat { color: #6d6884; font-weight: 800; font-size: .88rem; line-height: 1.4; }
+      .g-halat .khatra { color: #c62828; }
+      .g-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+      .g-btn {
+        border: none; border-radius: 999px; min-height: 42px; background: #171038; color: #fff;
+        padding: 8px 13px; font-weight: 800; font-size: .9rem; box-shadow: 0 3px 0 rgba(23,16,56,.45);
+      }
+      .g-btn b { color: #ffe27a; }
+      .g-btn:active { transform: translateY(3px); box-shadow: none; }
+      .foot { text-align: center; color: rgba(255,255,255,.62); font-weight: 800; font-size: .88rem; line-height: 1.5; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Ludo Controller</h1>
+      <p class="sub">Game dusre phone par chalega.<br />Ye controller usi game ka paasa control karega.</p>
+
+      <section class="card">
+        <h2>Game se jodo</h2>
+        <div class="note">Pehle dusre phone par game kholo. Game ke chhupe controller me jo 6 akshar wala code dikhe, wahi code yahan daalo. Dono phone me internet hona chahiye.</div>
+        <div class="code-row">
+          <input id="codeInput" maxlength="6" autocomplete="off" autocapitalize="characters"
+                 spellcheck="false" placeholder="CODE" aria-label="Game code" />
+          <button class="primary" id="connectBtn" type="button">Jodo</button>
+        </div>
+        <div class="status wait" id="status">Abhi game se juda nahi hai.</div>
+        <div class="row">
+          <button class="sbtn" id="disconnectBtn" type="button" hidden>Alag karo</button>
+        </div>
+      </section>
+
+      <section class="card" id="controlCard">
+        <h2>Number chuno</h2>
+        <div class="target">
+          <button id="targetMine" class="sel-mine" type="button">Meri baari</button>
+          <button id="targetBots" type="button">Dushman</button>
+        </div>
+        <div class="nums" id="nums"></div>
+        <div class="queue-box">
+          <div class="queue-title">Line me lage number</div>
+          <div class="queue-text" id="queueText">Game judne ke baad yahan dikhega.</div>
+        </div>
+        <div class="row">
+          <button class="sbtn" id="undoBtn" type="button">Ek hatao</button>
+          <button class="sbtn" id="clearBtn" type="button">Line saaf</button>
+          <button class="sbtn" id="randomBtn" type="button">Random</button>
+        </div>
+        <div class="row">
+          <button class="sbtn" id="sixBtn" type="button">Har baar 6</button>
+          <button class="sbtn" id="botsOneBtn" type="button">Dushman ko har baar 1</button>
+          <button class="sbtn" id="repeatBtn" type="button">Har baar pehla number</button>
+        </div>
+      </section>
+
+      <section class="card goti-guide">
+        <h2>Meri gotiyan — kis ko kitna number chahiye</h2>
+        <div class="note">Game judne ke baad har laal goti ki haalat yahan dikhegi. Button dabate hi wo number line me lag jayega.</div>
+        <div id="gotiRows"></div>
+      </section>
+
+      <p class="foot">Ye controller sirf apne prank game ke liye hai.<br />Asli Ludo King app isse control nahi hogi.</p>
+    </main>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+        var target = "mine";
+        var peer = null, conn = null, connected = false;
+        var gameState = null, connectTimer = null, pingTimer = null;
+
+        function setStatus(text, cls) {
+          var el = $("status");
+          el.textContent = text;
+          el.className = "status " + cls;
+        }
+        function drawDice(el, value) {
+          for (var i = 0; i < 9; i++) {
+            var pip = document.createElement("span");
+            pip.className = "pip" + (PIPS[value].indexOf(i) !== -1
+              ? " on" + (value === 1 ? " red-pip" : "") : "");
+            el.appendChild(pip);
+          }
+          var label = document.createElement("span");
+          label.className = "num-label";
+          label.textContent = value;
+          el.appendChild(label);
+        }
+        function send(data) {
+          if (!conn || !conn.open) {
+            setStatus("Pehle game se jodo, fir number dabao.", "off");
+            return false;
+          }
+          try {
+            conn.send(data);
+            if (navigator.vibrate) navigator.vibrate(30);
+            return true;
+          } catch (e) {
+            setStatus("Number game tak nahi gaya. Fir se jodo.", "off");
+            return false;
+          }
+        }
+        function queueText(queue, repeat) {
+          if (!queue || !queue.length) return "random";
+          return queue.join(" → ") + (repeat ? " (har baar pehla hi)" : "");
+        }
+        function renderState() {
+          $("targetMine").className = target === "mine" ? "sel-mine" : "";
+          $("targetBots").className = target === "bots" ? "sel-bots" : "";
+          if (!gameState) {
+            $("queueText").textContent = "Game judne ke baad yahan dikhega.";
+            $("gotiRows").innerHTML = "";
+            return;
+          }
+          $("queueText").innerHTML =
+            "Meri line: <b>" + queueText(gameState.mine, gameState.repeatMine) + "</b><br>" +
+            "Dushman ki line: <b>" + queueText(gameState.bots, gameState.repeatBots) + "</b>" +
+            (gameState.prankExpired ? "<br>Prank mode band ho gaya hai, paasa ab random aayega." : "");
+          var repeatOn = target === "mine" ? gameState.repeatMine : gameState.repeatBots;
+          $("repeatBtn").className = "sbtn" + (repeatOn ? " on" : "");
+          $("repeatBtn").textContent = (target === "mine" ? "Meri" : "Dushman ki") +
+            " baari me har baar pehla number: " + (repeatOn ? "ON" : "OFF");
+
+          var wrap = $("gotiRows");
+          wrap.innerHTML = "";
+          (gameState.guide || []).forEach(function (info, ti) {
+            var row = document.createElement("div");
+            row.className = "g-row";
+            var badge = document.createElement("div");
+            badge.className = "g-badge";
+            badge.textContent = ti + 1;
+            row.appendChild(badge);
+            var body = document.createElement("div");
+            body.className = "g-body";
+            var name = document.createElement("div");
+            name.className = "g-name";
+            name.textContent = "Goti " + (ti + 1);
+            body.appendChild(name);
+            var halat = document.createElement("div");
+            halat.className = "g-halat";
+            halat.innerHTML = info.halat || "";
+            body.appendChild(halat);
+            if (info.salah && info.salah.length) {
+              var btns = document.createElement("div");
+              btns.className = "g-btns";
+              info.salah.forEach(function (s) {
+                var b = document.createElement("button");
+                b.className = "g-btn";
+                b.type = "button";
+                b.innerHTML = "<b>" + s.num + " lagao</b> — " + s.text;
+                b.addEventListener("click", function () {
+                  target = "mine";
+                  renderState();
+                  send({ type: "queue", target: "mine", num: s.num });
+                });
+                btns.appendChild(b);
+              });
+              body.appendChild(btns);
+            }
+            row.appendChild(body);
+            wrap.appendChild(row);
+          });
+        }
+
+        (function buildNums() {
+          var wrap = $("nums");
+          for (var n = 1; n <= 6; n++) {
+            (function (value) {
+              var b = document.createElement("button");
+              b.className = "num-btn";
+              b.type = "button";
+              b.setAttribute("aria-label", "Number " + value + " line me lagao");
+              drawDice(b, value);
+              b.addEventListener("click", function () {
+                send({ type: "queue", target: target, num: value });
+              });
+              wrap.appendChild(b);
+            })(n);
+          }
+        })();
+
+        function cleanup() {
+          connected = false;
+          clearTimeout(connectTimer);
+          clearInterval(pingTimer);
+          if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+          if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+          $("connectBtn").disabled = false;
+          $("disconnectBtn").hidden = true;
+        }
+        function connect() {
+          var code = $("codeInput").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          $("codeInput").value = code;
+          if (code.length !== 6) {
+            setStatus("Game wala poora 6 akshar ka code daalo.", "off");
+            return;
+          }
+          if (typeof Peer === "undefined") {
+            setStatus("Internet nahi hai ya controller seva nahi mili. Internet chalu karke fir kholo.", "off");
+            return;
+          }
+          cleanup();
+          gameState = null;
+          renderState();
+          try { localStorage.setItem("ludo-controller-code", code); } catch (e) {}
+          $("connectBtn").disabled = true;
+          setStatus("Game se jud raha hai…", "wait");
+          peer = new Peer({ debug: 0 });
+          peer.on("open", function () {
+            conn = peer.connect("prabhakar-ludo-game-" + code.toLowerCase(), { reliable: true });
+            conn.on("open", function () {
+              connected = true;
+              clearTimeout(connectTimer);
+              $("connectBtn").disabled = false;
+              $("disconnectBtn").hidden = false;
+              setStatus("Game jud gaya hai. Ab number dabao, paase par wahi aayega.", "on");
+              if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+              send({ type: "ping" });
+              pingTimer = setInterval(function () {
+                if (conn && conn.open) { try { conn.send({ type: "ping" }); } catch (e) {} }
+              }, 5000);
+            });
+            conn.on("data", function (data) {
+              if (data && data.type === "state") {
+                gameState = data;
+                renderState();
+              }
+            });
+            conn.on("close", function () {
+              if (connected) setStatus("Game se connection toot gaya. Fir se Jodo dabao.", "off");
+              cleanup();
+            });
+            conn.on("error", function () {
+              setStatus("Game se judne me dikkat aayi. Code aur internet check karo.", "off");
+              cleanup();
+            });
+          });
+          peer.on("error", function (err) {
+            if (err && err.type === "peer-unavailable") {
+              setStatus("Game nahi mila. Code check karo aur dekho dusre phone par game khula hai ya nahi.", "off");
+            } else {
+              setStatus("Jud nahi paya. Internet check karke fir Jodo dabao.", "off");
+            }
+            cleanup();
+          });
+          connectTimer = setTimeout(function () {
+            if (!connected) {
+              setStatus("Bahut der ho gayi, game nahi juda. Code check karke fir Jodo dabao.", "off");
+              cleanup();
+            }
+          }, 20000);
+        }
+
+        $("connectBtn").addEventListener("click", connect);
+        $("disconnectBtn").addEventListener("click", function () {
+          cleanup();
+          gameState = null;
+          renderState();
+          setStatus("Game se alag ho gaya hai.", "wait");
+        });
+        $("codeInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") connect();
+        });
+        $("targetMine").addEventListener("click", function () { target = "mine"; renderState(); });
+        $("targetBots").addEventListener("click", function () { target = "bots"; renderState(); });
+        $("undoBtn").addEventListener("click", function () { send({ type: "undo", target: target }); });
+        $("clearBtn").addEventListener("click", function () { send({ type: "clear", target: target }); });
+        $("randomBtn").addEventListener("click", function () { send({ type: "random" }); });
+        $("sixBtn").addEventListener("click", function () { target = "mine"; renderState(); send({ type: "six" }); });
+        $("botsOneBtn").addEventListener("click", function () { target = "bots"; renderState(); send({ type: "botsOne" }); });
+        $("repeatBtn").addEventListener("click", function () {
+          var on = gameState && (target === "mine" ? gameState.repeatMine : gameState.repeatBots);
+          send({ type: "repeat", target: target, value: !on });
+        });
+
+        var params = new URLSearchParams(location.search);
+        var urlCode = (params.get("code") || "").toUpperCase();
+        var savedCode = "";
+        try { savedCode = localStorage.getItem("ludo-controller-code") || ""; } catch (e) {}
+        $("codeInput").value = urlCode || savedCode;
+        renderState();
+        if (urlCode.length === 6) connect();
+      })();
+    </script>
+  </body>
+</html>
